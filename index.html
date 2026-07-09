@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>P33 Chronopapillon — Layman's Guide</title>
+<style>
+:root{
+  --night:#060917;--deep:#0a0e26;--panel:#0d1230;--vein:#252b52;
+  --ivory:#f2ead6;--parch:#cfc4a5;--dim:#8b8fae;
+  --gold:#d9b45f;--goldHi:#f4dd9a;--goldDeep:#a8863c;
+  --wine:#c25469;--azure:#8fb8ff;
+  --serif:Georgia,"Palatino Linotype","Times New Roman",serif;
+  --sans:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 12px 60px;color:var(--ivory);font:15px/1.6 var(--sans);
+  background:linear-gradient(180deg,#080c1e,var(--night) 40%);min-height:100vh;}
+.container{max-width:720px;margin:0 auto}
+h1{font:700 28px/1.2 var(--serif);color:var(--goldHi);letter-spacing:.08em;margin:0 0 8px}
+h2{font:700 21px/1.15 var(--serif);color:var(--gold);margin:24px 0 12px;letter-spacing:.06em}
+h3{font:700 16px var(--sans);color:var(--parch);margin:16px 0 8px;letter-spacing:.05em}
+.subtitle{color:var(--dim);font-size:13px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:20px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px 0;opacity:.55}
+
+.card{background:linear-gradient(180deg,var(--panel),var(--deep));border:1px solid var(--vein);
+  border-radius:3px;padding:16px 14px;margin:14px 0;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.card.highlight{border-top:2px solid var(--gold);border-left:2px solid var(--gold)}
+.card.warn{border-left:3px solid var(--wine)}
+.card.tip{border-left:3px solid var(--azure)}
+
+.scenario{background:#0a0e22;border:1px solid var(--vein);border-radius:3px;padding:12px;margin:10px 0;font-size:14px}
+.scenario .title{font:700 14px var(--sans);color:var(--goldHi);margin-bottom:6px}
+.scenario .text{color:var(--parch);line-height:1.55}
+
+.glossary{display:grid;gap:12px;margin:12px 0}
+.term{background:#0a0e22;border-left:2px solid var(--gold);padding:10px 12px;border-radius:2px}
+.term .word{font:700 13px var(--sans);color:var(--goldHi);letter-spacing:.05em}
+.term .def{color:var(--dim);font-size:13px;margin-top:4px;line-height:1.5}
+
+.ladder-example{background:#0a0e22;border:1px solid var(--vein);padding:10px;margin:10px 0;border-radius:2px}
+.rung-demo{display:inline-block;padding:6px 10px;border:1px solid var(--vein);border-radius:2px;margin:4px 4px 4px 0;
+  background:#0d1230;font-size:12px;color:var(--parch)}
+.rung-demo.watch{border-color:var(--gold);color:var(--goldHi);background:#0a0e22}
+.rung-demo.elite{border-color:var(--goldHi);color:var(--goldHi);background:rgba(244,221,154,.08)}
+
+.step{margin:16px 0;padding:12px;background:#0a0e22;border-left:3px solid var(--gold);border-radius:2px}
+.step .num{font:700 16px var(--sans);color:var(--goldHi);margin-bottom:4px}
+.step .text{color:var(--parch)}
+
+.qna{margin:14px 0;padding:12px;background:#0a0e22;border-radius:2px}
+.qna .q{font:700 13px var(--sans);color:var(--goldHi);margin-bottom:6px}
+.qna .a{color:var(--dim);font-size:13px;line-height:1.6}
+
+.nav{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(180deg,transparent,var(--night) 60%);
+  padding:20px;text-align:center;font-size:12px;color:var(--dim)}
+.nav a{color:var(--gold);text-decoration:none;margin:0 8px}
+
+code{background:#0a0e22;color:#cbd3f2;padding:2px 6px;border-radius:2px;font-size:12px;font-family:monospace}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>P33 Chronopapillon</h1>
+<div class="subtitle">Layman's Guide to Reading & Using the Engine</div>
+
+<div class="rule"></div>
+
+<section>
+<h2>What Is This Engine? (In 30 Seconds)</h2>
+<div class="card">
+Imagine a weather forecaster. They look at 20 years of historical weather patterns and say: "When you see these exact sky conditions, it rains 51% of the time and stays dry 49% of the time."
+
+P33 is like that, but for crypto price movements. It reads 3 years of trade history and says things like: "When the market looks like this right now, prices go up 350 ticks before they go down 350 ticks... 49% of the time."
+
+The engine <strong>never places trades for you</strong>. It just tells you what the odds are. You decide whether to trade.
+</div>
+</section>
+
+<div class="rule"></div>
+
+<section>
+<h2>The Engine's Screen (What You're Looking At)</h2>
+
+<h3>Section 1: Pulse of the Field (Top)</h3>
+<div class="card">
+This is the engine's heartbeat. It shows:
+<br/>
+<strong>BINGX LIVE</strong> or <strong>BINANCE LIVE</strong> — the engine is connected and getting real prices
+<br/>
+<strong>FRESH</strong> — prices updated in last 8 seconds (good)
+<br/>
+<strong>AGING</strong> — prices last updated 8–25 seconds ago (okay)
+<br/>
+<strong>STALE</strong> — prices haven't updated in 45+ seconds (bad)
+<br/>
+<br/>
+The big number is the current price in USDT. The green/red arrow next to it shows if price went up or down since the last candle.
+</div>
+
+<h3>Section 2: Present · Direction Field</h3>
+<div class="card highlight">
+<strong>This is the most important section.</strong> It shows you what the engine thinks is happening RIGHT NOW.
+
+You'll see one of three messages:
+<br/><br/>
+<strong style="color:#f4dd9a">LONG FIELD · ELITE</strong> or <strong style="color:#c25469">SHORT FIELD · ELITE</strong>
+— Strong signal. The engine is confident. Elite means it's in the top 2.5% of strongest signals.
+
+<strong style="color:#cfc4a5">NO CLEAN DIRECTION</strong>
+— Weak signal. The engine is uncertain. Don't trade this.
+
+<strong style="color:#c25469">DEAD FIELD · STAND ASIDE</strong>
+— The market is in "chop" mode. Everything is failing in both directions. Definitely don't trade.
+</div>
+
+<h3>The Three Ladders (Below Direction)</h3>
+<div class="card">
+Each ladder shows <strong>how likely</strong> the price is to hit different targets.
+
+Example ladder (your actual odds may differ):
+<div class="ladder-example">
+<div class="rung-demo">45% +350t</div>
+<div class="rung-demo">38% +450t</div>
+<div class="rung-demo elite">49% +550t</div>
+<div class="rung-demo watch">51% +650t</div>
+<div class="rung-demo">42% +750t</div>
+<div class="rung-demo">31% +850t</div>
+<div class="rung-demo">22% +950t</div>
+</div>
+
+Read it like this: "If I go LONG right now, I have a 49% chance the price hits +550 ticks before it drops 350 ticks."
+
+The <strong>green rungs</strong> are gates — they mean the engine is somewhat confident.
+</div>
+
+<h3>Section 3: Living Runway (Mid-Page)</h3>
+<div class="card">
+This shows any active price movement happening right now.
+
+If you see "LONG RUNWAY ALIVE," it means the price is in the middle of extracting ticks in the LONG direction. It already gained some ground. Below that:
+<br/><br/>
+<strong>Extracted +250t</strong> — already won 250 ticks
+<br/>
+<strong>Age 4m</strong> — this movement started 4 minutes ago
+<br/>
+<strong>Retrace −120t</strong> — at its worst, it dipped 120 ticks in the wrong direction before going back up
+<br/>
+<br/>
+The "Survival" section tells you: if this runway continues, how likely is it to reach ±350, ±550, ±750, ±950 more ticks?
+</div>
+
+<h3>Section 4: Future · Ignition & Path</h3>
+<div class="card">
+<strong>Next ignition median wait:</strong> Usually 6 minutes. After this runway ends, expect to wait about 6 minutes for the next one to start.
+<br/><br/>
+<strong>Adverse-first expectation:</strong> "median −68t, 9-in-10 ≤ −127t." This means: if you go LONG and it wins, the price will probably dip about 68 ticks against you FIRST, before it goes up. 9 out of 10 winning trades dip at least 127 ticks against you before they recover.
+<br/><br/>
+<strong>The Oracle narrative:</strong> A human-readable story about what the field looks like and what to expect next.
+</div>
+
+<h3>Section 5: Past · Completed Runways (Collapsed Drawer)</h3>
+<div class="card tip">
+Click "Past · Completed Runways" to expand this drawer. You'll see the last 20 price movements, how much each extracted, how long each took.
+
+This is your audit trail. Use it to see: "Is the engine actually winning trades, or is it just talking a good game?"
+</div>
+
+<h3>Section 6: Sealed Evidence · Tabernacle</h3>
+<div class="card warn">
+When you manually place a trade and want the engine to track it, click a button (usually in a tool like TradingView or your exchange) to arm a "paper hypothesis."
+
+The engine then locks in:
+- When you armed it (timestamp)
+- What you predicted (LONG or SHORT)
+- What confidence (the percentage)
+- The entry price and the bad stop-loss price
+- As price moves, it tracks your Max Profit (MFE) and Max Loss (MAE)
+
+When the trade closes, it's sealed with an outcome (WIN, LOSE, TIMEOUT).
+
+You can export this ledger anytime. It's your proof: "Here's every trade the engine tracked. Here's how many actually won."
+</div>
+
+<h3>Section 7: Authority Seal (Bottom)</h3>
+<div class="card highlight">
+<strong>EXECUTION DENIED</strong>
+
+This is a promise. It means: <strong>The engine will NEVER automatically send orders to your exchange. You decide everything.</strong>
+
+The engine can show you odds. It cannot:
+- Place trades
+- Decide position size
+- Use leverage
+- Risk money without your permission
+
+You are in control. Always.
+</div>
+
+</section>
+
+<div class="rule"></div>
+
+<section>
+<h2>How to Read the Numbers: Glossary</h2>
+
+<div class="glossary">
+<div class="term">
+<div class="word">Tick (t)</div>
+<div class="def">The smallest price unit. For 1000PEPE, 1 tick = 0.0000001 USDT. So 350t = 0.000035 USDT, or about 0.0035% of price. A "small" move in absolute dollars, but real money in leverage.</div>
+</div>
+
+<div class="term">
+<div class="word">P(win) or Probability</div>
+<div class="def">The percentage chance something will happen. P(win) = 51% means: out of 100 similar situations in history, the engine won 51 times and lost 49 times. Not a guarantee, just odds.</div>
+</div>
+
+<div class="term">
+<div class="word">Extraction / Runway</div>
+<div class="def">A directional price movement. "The price extracted +450t LONG" means the price moved up 450 ticks in the LONG direction before reversing or hitting a target.</div>
+</div>
+
+<div class="term">
+<div class="word">Target (T)</div>
+<div class="def">A profit goal. T=350 means "if price goes +350 ticks in my direction." T=950 means "if price goes +950 ticks." Bigger T = harder to reach, but bigger win.</div>
+</div>
+
+<div class="term">
+<div class="word">Budget / Stop Loss (S)</div>
+<div class="def">How much you're willing to lose before you bail out. S=150 means "if price goes −150 ticks against me, I exit." S=350 means "I'll tolerate up to −350 ticks of loss." Bigger S = can lose more before you quit.</div>
+</div>
+
+<div class="term">
+<div class="word">MFE (Max Favorable Excursion)</div>
+<div class="def">The best the trade got. If you went LONG at 0.0061 and price hit 0.00612 before dropping, your MFE = +200t (roughly). It's the "biggest profit you saw" even if you didn't close there.</div>
+</div>
+
+<div class="term">
+<div class="word">MAE (Max Adverse Excursion)</div>
+<div class="def">The worst the trade got. If you went LONG at 0.0061 and price dropped to 0.00609 before recovering, your MAE = −200t (roughly). It's the "biggest loss you saw" even if you didn't close there.</div>
+</div>
+
+<div class="term">
+<div class="word">Adverse-First Path</div>
+<div class="def">A winning trade that goes against you first. You enter LONG, price drops (adverse), you're down, then price recovers and you win. Most winning trades do this. The engine says "expect to lose ~68t before you win."</div>
+</div>
+
+<div class="term">
+<div class="word">Calibration</div>
+<div class="def">Whether the engine's odds match reality. If it says "51% chance" and it's right 51 times out of 100, calibration is perfect. If it says "51%" but only wins 40 times, it's overconfident and poorly calibrated.</div>
+</div>
+
+<div class="term">
+<div class="word">AUC (Out-of-Sample)</div>
+<div class="def">A score from 0.5 (no skill) to 1.0 (perfect). The engine scores 0.679 on 5 untouched months of 2026 data. That's "good skill, not perfect."</div>
+</div>
+
+<div class="term">
+<div class="word">Elite Gate / Watch Gate</div>
+<div class="def">A confidence threshold. "Watch" means "I'm somewhat confident." "Elite" means "I'm very confident (top 2.5% of signals)." Gates filter out weak signals.</div>
+</div>
+
+<div class="term">
+<div class="word">Survival Cell</div>
+<div class="def">A bucket of historical trades with similar conditions. If "calm clock, normal extension, −100t retrace," the engine finds all past trades like that and tells you: "82% of those went on to +350t more."</div>
+</div>
+
+<div class="term">
+<div class="word">Dead Field</div>
+<div class="def">Market chop mode. Both LONG and SHORT fail equally. The engine says "don't trade right now" because neither direction works.</div>
+</div>
+
+<div class="term">
+<div class="word">Cooldown</div>
+<div class="def">After the engine arms a hypothesis and it closes, there's an 8-minute break before it can arm another one. This prevents over-trading and lets time settle.</div>
+</div>
+
+<div class="term">
+<div class="word">Sealed / Ledger</div>
+<div class="def">Every hypothesis is locked in a tamper-proof record with timestamp, conditions, outcome. You can export and audit it. No cheating or rewriting history.</div>
+</div>
+</div>
+
+</section>
+
+<div class="rule"></div>
+
+<section>
+<h2>Real-World Scenarios: What to Do When You See...</h2>
+
+<div class="scenario">
+<div class="title">Scenario 1: LONG FIELD · ELITE, 51% P(+350)</div>
+<div class="text">
+<strong>What it means:</strong> The engine says there's a strong LONG signal (top 2.5% confidence). Historically, when the market looked exactly like this, going LONG won +350 ticks before it dropped −350 ticks... 51% of the time.
+<br/><br/>
+<strong>What to do:</strong> This is a "good" signal. You can consider entering LONG. But 51% win rate means you also lose 49% of the time. Never risk more than you can afford to lose. Position size matters more than the signal.
+<br/><br/>
+<strong>What NOT to do:</strong> Don't go all-in. Don't use max leverage. Don't think this guarantees a win. 51% is barely better than a coin flip.
+</div>
+</div>
+
+<div class="scenario">
+<div class="title">Scenario 2: NO CLEAN DIRECTION, Weak signals across all rungs</div>
+<div class="text">
+<strong>What it means:</strong> The engine doesn't have a confident directional call. Probabilities are weak in both directions. The market is neither clearly bullish nor clearly bearish right now.
+<br/><br/>
+<strong>What to do:</strong> Wait. Go do something else. Make a coffee. The engine will be clearer in a few minutes.
+<br/><br/>
+<strong>What NOT to do:</strong> Don't trade weak signals. Don't force a direction because you "feel" the market will go up. Stick to strong signals only.
+</div>
+</div>
+
+<div class="scenario">
+<div class="title">Scenario 3: DEAD FIELD · STAND ASIDE (repeatedly, over 20 minutes)</div>
+<div class="text">
+<strong>What it means:</strong> The market is in "chop" mode. Both LONG and SHORT fail equally. Nothing is working. The engine can't find edge because edge doesn't exist right now.
+<br/><br/>
+<strong>What to do:</strong> Don't trade. Wait for conditions to improve. This usually lasts 15–60 minutes, then the field clears.
+<br/><br/>
+<strong>Why?</strong> Trading chop is how people lose money. You're fighting the market's indecision. Let it settle.
+</div>
+</div>
+
+<div class="scenario">
+<div class="title">Scenario 4: SHORT FIELD · ELITE, 52% P(+350), Already Down −85t (Adverse Movement)</div>
+<div class="text">
+<strong>What it means:</strong> The engine armed a SHORT hypothesis. Price should have gone down (SHORT = down), but it went up −85t against you first. Classic adverse-first behavior.
+<br/><br/>
+<strong>What to do:</strong> This is normal. The engine said "expect to lose ~68t before you win" (remember the adverse-first expectation?). You're down 85t, which is close to that. Hold if your stop-loss is −350t. The price should recover.
+<br/><br/>
+<strong>What NOT to do:</strong> Don't panic-exit just because it's down 85t. Don't move your stop-loss further away (that increases your risk). Trust the odds and the plan.
+</div>
+</div>
+
+<div class="scenario">
+<div class="title">Scenario 5: LONG FIELD · ELITE, MFE +450t, But You're Still In Trade (Price Dipping Now)</div>
+<div class="text">
+<strong>What it means:</strong> Your best profit so far was +450t. But right now the price is pulling back. Maybe you're at +350t now, or even +200t. You're up from entry, but not at your max.
+<br/><br/>
+<strong>What to do:</strong> You have options: (a) Hold for the full target, (b) Take profits at a good level like +350t to lock in gains, (c) Move your stop-loss up to guarantee some profit. No wrong answer, depends on your risk appetite.
+<br/><br/>
+<strong>Key insight:</strong> The engine showed you +450t is possible. That's not luck; that's what happens in ~45% of similar trades. Taking +350t is still winning, even if you miss the +450t.
+</div>
+</div>
+
+<div class="scenario">
+<div class="title">Scenario 6: Ladder Shows: 51% +350t, 45% +450t, 38% +550t, 28% +950t</div>
+<div class="text">
+<strong>What it means:</strong> The odds drop as targets get bigger. It's easier to make +350t (51% of the time) than +950t (28% of the time). This makes sense: bigger profits are harder to get.
+<br/><br/>
+<strong>What to do:</strong> Set a realistic target. If you want 28% odds, go for +950t. If you want 51% odds, go for +350t. This is your risk/reward trade-off. Higher target = lower odds = bigger potential win BUT lower probability.
+<br/><br/>
+<strong>Common mistake:</strong> Beginners chase the +950t thinking "bigger is better." But 28% odds means you lose 72% of the time. The engine recommends playing the highest-probability targets first.
+</div>
+</div>
+
+<div class="scenario">
+<div class="title">Scenario 7: You're Tracking 10 Sealed Hypotheses. 5 Won, 5 Lost.</div>
+<div class="text">
+<strong>What it means:</strong> 50% hit rate. The engine is right half the time, wrong half the time.
+<br/><br/>
+<strong>What to do:</strong> This is close to the long-run expectation (~49–51% for +350t). Keep tracking more trades. After 50+ trades, the pattern becomes clearer. Don't judge on 10 trades.
+<br/><br/>
+<strong>Key insight:</strong> Variance is real. You can flip a fair coin 10 times and get 7 heads. That doesn't mean the coin is biased. You need a large sample.
+</div>
+</div>
+
+</section>
+
+<div class="rule"></div>
+
+<section>
+<h2>Step-by-Step: How to Trade One Signal</h2>
+
+<div class="step">
+<div class="num">1. Open the engine. Read the Present field.</div>
+<div class="text">Wait for LONG FIELD · ELITE or SHORT FIELD · ELITE. Don't trade weak signals. This usually takes 5–20 minutes.</div>
+</div>
+
+<div class="step">
+<div class="num">2. Check the ladder.</div>
+<div class="text">What's the P(win) for your target? If it's below 48%, consider waiting for a clearer signal. Above 50% is good.</div>
+</div>
+
+<div class="step">
+<div class="num">3. Decide your target and stop-loss.</div>
+<div class="text">Example: "I'll go LONG for +350t profit (51% odds), and I'll cut losses at −350t budget (roughly 1:1 risk/reward)." Or "I'll aim for +550t (45% odds) with −250t stop." Your choice.</div>
+</div>
+
+<div class="step">
+<div class="num">4. Place a manual order on your exchange.</div>
+<div class="text">The engine does NOT place orders. YOU click your exchange button to BUY or SELL. Then set a stop-loss and a profit target.</div>
+</div>
+
+<div class="step">
+<div class="num">5. (Optional) Arm a hypothesis in the engine.</div>
+<div class="text">If you want the engine to track this trade and seal it in the ledger, click to "arm" it. The engine will record entry price, conditions, and auto-close it when your target or stop hits.</div>
+</div>
+
+<div class="step">
+<div class="num">6. Watch the live runway and MFE/MAE.</div>
+<div class="text">As price moves, the engine shows you: "You're at +200t profit" or "You're down −85t." It also tracks your Max Favorable (best profit seen) and Max Adverse (worst loss seen).</div>
+</div>
+
+<div class="step">
+<div class="num">7. Close when you hit your target or stop.</div>
+<div class="text">You close the order on your exchange (NOT the engine). The engine just records the outcome: WIN, LOSE, or TIMEOUT.</div>
+</div>
+
+<div class="step">
+<div class="num">8. Review the sealed record later.</div>
+<div class="text">Later, you can expand "Ignition Ledger" and see: the time you entered, what you predicted, the outcome, your MFE/MAE, your score. This is your audit trail.</div>
+</div>
+
+</section>
+
+<div class="rule"></div>
+
+<section>
+<h2>Frequently Asked Questions (FAQ)</h2>
+
+<div class="qna">
+<div class="q">Q: Can the engine place trades automatically for me?</div>
+<div class="a">No. The Authority Seal forbids it. The engine shows you odds. YOU click your exchange to buy/sell. The engine never touches your money or sends orders.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: What does "51% chance" really mean?</div>
+<div class="a">It means: in the past 3 years, when the market looked exactly like this, the engine's direction won 51 times out of every 100. It's not a guarantee. 49% of the time it will lose. And 51% includes both winning big and winning small.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: Is 51% good enough to trade?</div>
+<div class="a">It depends on your position size and stop-loss. If you risk $1 to make $1 (1:1 risk/reward), 51% win rate gives you a tiny edge. If you risk $1 to make $2 (1:2 risk/reward), 51% is much better. Most pros want 55%+ odds, but 51% can work with tight risk management.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: What's the "adverse-first" thing about? Should I be scared of dips?</div>
+<div class="a">No. It means WINNING trades usually dip against you first (median −68t). This is normal. The engine expected it. Your stop-loss accounts for it (usually −150t or −350t). Dips are part of the process. Don't panic.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: The engine said "ELITE" but I still lost. Why?</div>
+<div class="a">Because 51% is not 100%. Even the best signal loses 49% of the time. Elite just means it's a STRONG signal compared to other times. But strong signals still lose. That's variance. After 50+ trades, the 51% pattern should show up. One trade tells you nothing.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: Can I trust the past runway numbers?</div>
+<div class="a">Yes, mostly. The engine tested its numbers on 5 untouched months of 2026 market data (after-training data). The numbers are real, measured frequencies. But past performance doesn't guarantee future results. The market changes.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: What's the difference between "Watch Gate" and "Elite Gate"?</div>
+<div class="a">Watch = confidence at 90th percentile (stronger than 90% of signals). Elite = 97.5th percentile (stronger than 97.5% of signals). Elite is rarer and usually more profitable. If you only trade Elite signals, you get fewer trades but better odds.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: How often does the engine "arm" a new hypothesis?</div>
+<div class="a">It arms whenever an Elite signal appears AND the 8-minute cooldown has passed. That's usually 30–60+ times per day. But you don't have to trade every signal. You can wait for only the strongest ones.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: My trade hit −350t (my stop-loss). Should I have held longer?</div>
+<div class="a">No. Your stop-loss was a plan you made BEFORE the trade. Changing it mid-trade is emotion-driven and loses money. Stick to your plan. Some trades will hit your stop. That's trading.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: What if the feed says "STALE" — is the engine broken?</div>
+<div class="a">No, just stale. Prices haven't updated in 45+ seconds. Usually means the exchange is slow or your internet hiccupped. The engine will auto-switch to Binance (backup) if BingX stays stale for 20+ seconds. Check the badge: it'll change from BINGX LIVE to BINANCE LIVE.</div>
+</div>
+
+<div class="qna">
+<div class="q">Q: Should I trade during "Dead Field"?</div>
+<div class="a">Absolutely not. Dead Field means both directions are failing. The market is in chop mode. You're fighting indecision. Wait for the field to clear. Your best trades come on clear days, not choppy ones.</div>
+</div>
+
+</section>
+
+<div class="rule"></div>
+
+<section>
+<h2>Critical Rules to Survive</h2>
+
+<div class="card warn">
+<strong>1. Only trade Elite signals.</strong> Watch signals have lower odds. Elite signals are rarer but win more often. Be patient.
+<br/><br/>
+<strong>2. Stick to your stop-loss.</strong> No emotion. If your plan says −350t and price hits it, exit. Don't move it. Don't "just hold one more minute."
+<br/><br/>
+<strong>3. Never trade Dead Field.</strong> When both directions fail, the odds are against you. Wait.
+<br/><br/>
+<strong>4. Position size matters more than the signal.</strong> A 51% edge with 10x leverage and huge size will destroy you if you hit 3 losses in a row. A 51% edge with 1:1 risk/reward and tight size is sustainable.
+<br/><br/>
+<strong>5. Expect to lose 49% of the time.</strong> Don't be shocked when you lose. Losses are part of the game. Judge yourself on 50+ trades, not 5.
+<br/><br/>
+<strong>6. Adverse-first is normal, not a reason to panic.</strong> You go LONG, price dips −85t, you're scared. That's expected. The engine said it would dip ~68t first. Breathe.
+<br/><br/>
+<strong>7. Export your ledger weekly.</strong> You need proof the engine is working. The sealed record is your evidence. Keep it safe.
+</div>
+
+</section>
+
+<div class="rule"></div>
+
+<section>
+<h2>The Honest Truth</h2>
+
+<div class="card highlight">
+The engine is good. It's not magic. It wins about 51% of the time on clean signals, which is real edge in a random market.
+
+But <strong>you</strong> can still lose money:
+- By trading weak signals
+- By using too much leverage
+- By not sticking to your stop-loss
+- By trading during chop (Dead Field)
+- By expecting every trade to win
+
+The engine's job is to show you where the edge is. YOUR job is to manage risk and follow the plan.
+
+If you do that, the 51% edge will compound into real gains over time. If you don't, even a 51% signal will destroy you.
+
+The Authority Seal is there to remind you: <strong>this is a tool, not a robot. You remain in control.</strong>
+</div>
+
+</section>
+
+</div>
+
+<div class="nav">
+<strong>P33 Chronopapillon — Layman's Guide</strong>
+<br/>
+Read in order: Sections → Glossary → Scenarios → FAQ → Rules
+<br/>
+<a href="javascript:window.scrollTo(0,0)">↑ To Top</a>
+</div>
+
+</body>
+</html>
